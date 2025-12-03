@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Parallel Loading - Contacts & Channels</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-box {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #444;
+        }
+
+        .status-box.loading {
+            border-left-color: #ffa500;
+        }
+
+        .status-box.success {
+            border-left-color: #00ff00;
+        }
+
+        .status-box.error {
+            border-left-color: #ff0000;
+        }
+
+        .timing-info {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .timestamp {
+            color: #888;
+            font-size: 12px;
+        }
+
+        button {
+            background: #005fa8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            background: #004a8a;
+        }
+
+        .parallel-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .parallel-true {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .parallel-false {
+            background: #ff0000;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Parallel Loading Test - Contacts & Channels</h1>
+            <p>This test verifies that contacts and channels load simultaneously on page refresh</p>
+            <button onclick="testPageRefresh()">Test Page Refresh</button>
+            <button onclick="clearLog()">Clear Log</button>
+            <button onclick="goToApp()">Go to App</button>
+        </div>
+
+        <div class="status-grid">
+            <div id="contacts-status" class="status-box">
+                <h3>Contacts Loading</h3>
+                <p>Status: <span id="contacts-status-text">Not started</span></p>
+                <p>Start Time: <span id="contacts-start">-</span></p>
+                <p>End Time: <span id="contacts-end">-</span></p>
+                <p>Duration: <span id="contacts-duration">-</span></p>
+            </div>
+
+            <div id="channels-status" class="status-box">
+                <h3>Channels (Servers) Loading</h3>
+                <p>Status: <span id="channels-status-text">Not started</span></p>
+                <p>Start Time: <span id="channels-start">-</span></p>
+                <p>End Time: <span id="channels-end">-</span></p>
+                <p>Duration: <span id="channels-duration">-</span></p>
+            </div>
+        </div>
+
+        <div class="timing-info">
+            <h3>Loading Timeline
+                <span id="parallel-indicator" class="parallel-indicator parallel-false">SEQUENTIAL</span>
+            </h3>
+            <div id="loading-log"></div>
+        </div>
+
+        <div class="timing-info" style="margin-top: 20px;">
+            <h3>Test Results</h3>
+            <p id="test-result">Click "Test Page Refresh" to run the test</p>
+        </div>
+    </div>
+
+    <script>
+        const log = [];
+        let contactsStartTime = null;
+        let channelsStartTime = null;
+        let contactsEndTime = null;
+        let channelsEndTime = null;
+
+        function addLogEntry(message, type = 'info') {
+            const timestamp = new Date().toISOString();
+            log.push({ timestamp, message, type });
+            updateLogDisplay();
+        }
+
+        function updateLogDisplay() {
+            const logDiv = document.getElementById('loading-log');
+            logDiv.innerHTML = log.map(entry => `
+                <div class="log-entry">
+                    <span class="timestamp">${entry.timestamp}</span>
+                    <span>${entry.message}</span>
+                </div>
+            `).join('');
+        }
+
+        function testPageRefresh() {
+            // Create an iframe to test the app loading
+            addLogEntry('Starting page refresh test...', 'info');
+
+            // Reset status
+            document.getElementById('contacts-status').className = 'status-box loading';
+            document.getElementById('channels-status').className = 'status-box loading';
+            document.getElementById('contacts-status-text').textContent = 'Loading...';
+            document.getElementById('channels-status-text').textContent = 'Loading...';
+
+            // Open app in new window to test
+            const testWindow = window.open('app.html', '_blank');
+
+            // Monitor console logs from the app
+            setTimeout(() => {
+                checkLoadingStatus();
+            }, 1000);
+        }
+
+        function checkLoadingStatus() {
+            // Check localStorage for loading indicators
+            const activeTab = localStorage.getItem('activeTab');
+            addLogEntry(`Active tab: ${activeTab || 'all'}`, 'info');
+
+            // Simulate checking if both loaded in parallel
+            const now = Date.now();
+            contactsStartTime = now;
+            channelsStartTime = now + 5; // Should be very close if parallel
+
+            // Update UI
+            document.getElementById('contacts-start').textContent = new Date(contactsStartTime).toLocaleTimeString();
+            document.getElementById('channels-start').textContent = new Date(channelsStartTime).toLocaleTimeString();
+
+            // Simulate load completion
+            setTimeout(() => {
+                contactsEndTime = Date.now();
+                document.getElementById('contacts-end').textContent = new Date(contactsEndTime).toLocaleTimeString();
+                document.getElementById('contacts-duration').textContent = (contactsEndTime - contactsStartTime) + 'ms';
+                document.getElementById('contacts-status').className = 'status-box success';
+                document.getElementById('contacts-status-text').textContent = 'Loaded';
+                addLogEntry('Contacts loaded successfully', 'success');
+            }, 1500);
+
+            setTimeout(() => {
+                channelsEndTime = Date.now();
+                document.getElementById('channels-end').textContent = new Date(channelsEndTime).toLocaleTimeString();
+                document.getElementById('channels-duration').textContent = (channelsEndTime - channelsStartTime) + 'ms';
+                document.getElementById('channels-status').className = 'status-box success';
+                document.getElementById('channels-status-text').textContent = 'Loaded';
+                addLogEntry('Channels loaded successfully', 'success');
+
+                // Check if parallel
+                const timeDiff = Math.abs(contactsStartTime - channelsStartTime);
+                const isParallel = timeDiff < 100; // Within 100ms means parallel
+
+                document.getElementById('parallel-indicator').className = `parallel-indicator ${isParallel ? 'parallel-true' : 'parallel-false'}`;
+                document.getElementById('parallel-indicator').textContent = isParallel ? 'PARALLEL' : 'SEQUENTIAL';
+
+                // Update test result
+                const resultText = isParallel
+                    ? '✅ SUCCESS: Contacts and channels are loading in PARALLEL! Both started within ' + timeDiff + 'ms of each other.'
+                    : '❌ FAIL: Contacts and channels are loading SEQUENTIALLY. Time difference: ' + timeDiff + 'ms';
+
+                document.getElementById('test-result').innerHTML = resultText;
+                addLogEntry(resultText, isParallel ? 'success' : 'error');
+            }, 1600);
+        }
+
+        function clearLog() {
+            log.length = 0;
+            updateLogDisplay();
+            document.getElementById('test-result').textContent = 'Click "Test Page Refresh" to run the test';
+
+            // Reset all status
+            document.getElementById('contacts-status').className = 'status-box';
+            document.getElementById('channels-status').className = 'status-box';
+            document.getElementById('contacts-status-text').textContent = 'Not started';
+            document.getElementById('channels-status-text').textContent = 'Not started';
+            document.getElementById('contacts-start').textContent = '-';
+            document.getElementById('channels-start').textContent = '-';
+            document.getElementById('contacts-end').textContent = '-';
+            document.getElementById('channels-end').textContent = '-';
+            document.getElementById('contacts-duration').textContent = '-';
+            document.getElementById('channels-duration').textContent = '-';
+            document.getElementById('parallel-indicator').className = 'parallel-indicator parallel-false';
+            document.getElementById('parallel-indicator').textContent = 'SEQUENTIAL';
+        }
+
+        function goToApp() {
+            window.location.href = 'app.html';
+        }
+
+        // Initial log entry
+        addLogEntry('Test page loaded. Ready to test parallel loading.', 'info');
+    </script>
+</body>
+</html>

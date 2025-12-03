@@ -1,0 +1,950 @@
+// ==========================================
+// PROFILE MANAGEMENT SYSTEM - COMPLETE FIXED VERSION
+// ==========================================
+
+// Profile data cache
+let contactProfile = null;
+
+// ==========================================
+// SHOW CONTACT PROFILE
+// ==========================================
+async function showContactProfile(contactName) {
+    if (!contactName) return;
+    
+        
+    // Load profile data
+    const profile = await loadContactProfileData(contactName);
+    if (!profile) {
+                return;
+    }
+    
+    // Create modal if it doesn't exist
+    let modal = document.getElementById('contact-profile-modal');
+    if (!modal) {
+        modal = createContactProfileModal();
+        document.body.appendChild(modal);
+    }
+    
+    // Show modal
+    modal.style.display = 'flex';
+    
+    // Update profile content
+    await updateContactProfileContent(profile, contactName);
+}
+
+// ==========================================
+// LOAD CONTACT PROFILE DATA - FIXED
+// ==========================================
+async function loadContactProfileData(contactName) {
+    if (!contactName) return null;
+    
+    // Check cache first - but verify it has joinDate
+    if (window.userProfiles && window.userProfiles[contactName]) {
+        const cached = window.userProfiles[contactName];
+        // If cached but missing joinDate, refetch
+        if (cached.joinDate && cached.joinDate !== 'Unknown') {
+            return cached;
+        }
+    }
+    
+    try {
+        const { data: profile, error } = await supabase
+
+
+
+
+        if (error) throw error;
+        
+        if (profile) {
+            // FIXED: Format the join date from created_at properly
+            let formattedJoinDate = 'Unknown';
+            if (profile.created_at) {
+                const date = new Date(profile.created_at);
+                if (!isNaN(date.getTime())) {
+                    formattedJoinDate = date.toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                }
+            }
+            
+            contactProfile = {
+                name: profile.username,
+                displayName: profile.display_name || profile.username,
+                bio: profile.bio || '',
+                profilePicture: profile.profile_picture,
+                bannerImage: profile.banner_image,
+                joinDate: formattedJoinDate,  // Store formatted date
+                created_at: profile.created_at // Keep raw timestamp
+            };
+            
+            // FIXED: Cache the complete profile with join date
+            if (!window.userProfiles) window.userProfiles = {};
+            window.userProfiles[contactName] = contactProfile;
+            
+            return contactProfile;
+        }
+    } catch (error) {
+            }
+    
+    return null;
+}
+
+// ==========================================
+// CREATE CONTACT PROFILE MODAL
+// ==========================================
+function createContactProfileModal() {
+    const modal = document.createElement('div');
+    modal.id = 'contact-profile-modal';
+    modal.className = 'profile-modal-overlay';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        backdrop-filter: blur(5px);
+    `;
+    
+    modal.innerHTML = `
+        <div class="profile-modal-content" style="
+            background: #0a0a0a;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        ">
+            <button id="contact-profile-close" style="
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                background: rgba(255, 255, 255, 0.1);
+                border: none;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                color: white;
+                font-size: 20px;
+                cursor: pointer;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            ">×</button>
+            
+            <div id="contact-profile-header" style="
+                height: 200px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                position: relative;
+            ">
+                <div id="contact-banner-image" style="
+                    width: 100%;
+                    height: 100%;
+                    background-size: cover;
+                    background-position: center;
+                "></div>
+            </div>
+            
+            <div style="padding: 20px; position: relative;">
+                <div id="contact-profile-avatar-container" style="
+                    position: absolute;
+                    top: -60px;
+                    left: 20px;
+                ">
+                    <div id="contact-profile-avatar" style="
+                        width: 120px;
+                        height: 120px;
+                        border-radius: 50%;
+                        border: 6px solid #0a0a0a;
+                        background: #2a2a2a;
+                        background-size: cover;
+                        background-position: center;
+                    "></div>
+                </div>
+                
+                <div style="margin-top: 70px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h2 id="contact-display-name" style="
+                                color: white;
+                                margin: 0;
+                                font-size: 24px;
+                                font-weight: 600;
+                            ">Display Name</h2>
+                            <p id="contact-username" style="
+                                color: #888;
+                                margin: 4px 0;
+                                font-size: 16px;
+                            ">@username</p>
+                            <p id="contact-bio" style="
+                                color: #ccc;
+                                margin: 16px 0;
+                                line-height: 1.5;
+                            ">Bio text here...</p>
+                            <p id="contact-joined-date" style="
+                                color: #888;
+                                font-size: 14px;
+                                margin-top: 10px;
+                            ">Joined Date</p>
+                        </div>
+                        
+                        <div id="contact-action-buttons" style="
+                            display: flex;
+                            flex-direction: column;
+                            gap: 8px;
+                        ">
+                            <button id="contact-message-btn" style="
+                                background: #3390ec;
+                                border: none;
+                                color: white;
+                                padding: 10px 20px;
+                                border-radius: 8px;
+                                font-weight: 500;
+                                cursor: pointer;
+                            ">Message</button>
+                            <button id="contact-friend-btn" style="
+                                background: transparent;
+                                border: 1px solid #3390ec;
+                                color: #3390ec;
+                                padding: 10px 20px;
+                                border-radius: 8px;
+                                font-weight: 500;
+                                cursor: pointer;
+                            ">Add Friend</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add event listeners
+    setTimeout(() => {
+        const closeBtn = modal.querySelector('#contact-profile-close');
+        if (closeBtn) {
+            closeBtn.onclick = () => {
+                modal.style.display = 'none';
+                contactProfile = null;
+            };
+        }
+        
+        // Click outside to close
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                contactProfile = null;
+            }
+        };
+    }, 0);
+    
+    return modal;
+}
+
+// ==========================================
+// UPDATE CONTACT PROFILE CONTENT - FIXED
+// ==========================================
+async function updateContactProfileContent(profile, contactName) {
+    if (!profile) return;
+    
+    // Update banner
+    const banner = document.getElementById('contact-banner-image');
+    if (banner) {
+        if (profile.bannerImage && !profile.bannerImage.includes('github')) {
+            banner.style.backgroundImage = `url('${profile.bannerImage}')`;
+        } else {
+            banner.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        }
+    }
+    
+    // Update avatar
+    const avatar = document.getElementById('contact-profile-avatar');
+    if (avatar) {
+        if (profile.profilePicture && !profile.profilePicture.includes('github')) {
+            avatar.style.backgroundImage = `url('${profile.profilePicture}')`;
+            avatar.innerHTML = '';
+        } else {
+            const initial = profile.name ? profile.name[0].toUpperCase() : 'U';
+            avatar.style.backgroundImage = 'none';
+            avatar.style.backgroundColor = '#6B7280';
+            avatar.style.display = 'flex';
+            avatar.style.alignItems = 'center';
+            avatar.style.justifyContent = 'center';
+            avatar.style.fontSize = '48px';
+            avatar.style.fontWeight = '600';
+            avatar.style.color = 'white';
+            avatar.innerHTML = initial;
+        }
+    }
+    
+    // Update text fields
+    const displayName = document.getElementById('contact-display-name');
+    if (displayName) {
+        displayName.textContent = profile.displayName || profile.name || 'Unknown';
+    }
+    
+    const username = document.getElementById('contact-username');
+    if (username) {
+        username.textContent = `@${profile.name || 'unknown'}`;
+    }
+    
+    const bio = document.getElementById('contact-bio');
+    if (bio) {
+        bio.textContent = profile.bio || 'No bio available';
+        bio.style.fontStyle = profile.bio ? 'normal' : 'italic';
+        bio.style.opacity = profile.bio ? '1' : '0.5';
+    }
+    
+    const joinedDate = document.getElementById('contact-joined-date');
+    
+    // ALWAYS show join date for contacts - FIXED to work properly
+    if (joinedDate) {
+        // Force visibility with important flags
+        joinedDate.style.cssText = `
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            color: #888;
+            font-size: 14px;
+            margin-top: 10px;
+        `;
+        
+        // FIXED: Always try to format the date properly
+        let displayDate = 'Unknown';
+        
+        if (profile.joinDate && profile.joinDate !== 'Unknown') {
+            displayDate = profile.joinDate;
+        } else if (profile.created_at) {
+            const date = new Date(profile.created_at);
+            if (!isNaN(date.getTime())) {
+                displayDate = date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                // Update the cached profile
+                profile.joinDate = displayDate;
+                if (window.userProfiles) {
+                    window.userProfiles[contactName] = profile;
+                }
+            }
+        }
+        
+        // If still unknown, try fetching directly from database
+        if (displayDate === 'Unknown') {
+            try {
+                const { data } = await supabase
+                    .from('profiles')
+                    .select('created_at')
+                    .eq('username', contactName)
+                    .single();
+
+                if (data && data.created_at) {
+                    const date = new Date(data.created_at);
+                    if (!isNaN(date.getTime())) {
+                        displayDate = date.toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        });
+                        // Update cached profile
+                        profile.joinDate = displayDate;
+                        profile.created_at = data.created_at;
+                        if (window.userProfiles) {
+                            window.userProfiles[contactName] = profile;
+                        }
+                    }
+                }
+            } catch (error) {
+                            }
+        }
+        
+        joinedDate.textContent = displayDate !== 'Unknown' ? `Joined ${displayDate}` : 'Join date unknown';
+    }
+    
+    // Update action buttons
+    await updateContactActionButtons(contactName);
+}
+
+// ==========================================
+// UPDATE ACTION BUTTONS
+// ==========================================
+async function updateContactActionButtons(contactName) {
+    const messageBtn = document.getElementById('contact-message-btn');
+    const friendBtn = document.getElementById('contact-friend-btn');
+    
+    if (messageBtn) {
+        messageBtn.onclick = () => {
+            const modal = document.getElementById('contact-profile-modal');
+            if (modal) modal.style.display = 'none';
+            
+            // Open chat with contact
+            if (typeof selectContact === 'function') {
+                selectContact(contactName);
+            }
+        };
+    }
+    
+    if (friendBtn && currentUser) {
+        try {
+            // Check friend status
+            const { data: contactData } = await supabase
+
+
+
+
+            if (contactData) {
+                const { data: friendStatus } = await supabase
+
+
+
+
+
+                if (friendStatus) {
+                    friendBtn.textContent = 'Unfriend';
+                    friendBtn.style.background = 'transparent';
+                    friendBtn.style.borderColor = '#ef4444';
+                    friendBtn.style.color = '#ef4444';
+                    
+                    friendBtn.onclick = () => {
+                        showUnfriendConfirmation(contactName);
+                    };
+                } else {
+                    // Check for pending request
+                    const { data: pendingRequest } = await supabase
+
+
+
+
+
+                    if (pendingRequest) {
+                        if (pendingRequest.sender_id === currentUser.id) {
+                            friendBtn.textContent = 'Request Sent';
+                            friendBtn.style.background = 'transparent';
+                            friendBtn.style.borderColor = '#888';
+                            friendBtn.style.color = '#888';
+                            friendBtn.disabled = true;
+                        } else {
+                            friendBtn.textContent = 'Accept Request';
+                            friendBtn.style.background = '#10b981';
+                            friendBtn.style.border = 'none';
+                            friendBtn.style.color = 'white';
+                            
+                            friendBtn.onclick = async () => {
+                                await acceptFriendRequest(pendingRequest.id);
+                                updateContactActionButtons(contactName);
+                            };
+                        }
+                    } else {
+                        friendBtn.textContent = 'Add Friend';
+                        friendBtn.style.background = 'transparent';
+                        friendBtn.style.borderColor = '#3390ec';
+                        friendBtn.style.color = '#3390ec';
+                        
+                        friendBtn.onclick = async () => {
+                            await sendFriendRequestToDatabase(contactName);
+                            updateContactActionButtons(contactName);
+                        };
+                    }
+                }
+            }
+        } catch (error) {
+                    }
+    }
+}
+
+// ==========================================
+// SHOW OWN PROFILE FOR EDITING
+// ==========================================
+async function showOwnProfileForEditing() {
+    if (!currentUser || !userProfile) return;
+    
+    // Create or get the edit modal
+    let modal = document.getElementById('edit-profile-modal');
+    if (!modal) {
+        modal = createEditProfileModal();
+        document.body.appendChild(modal);
+    }
+    
+    // Show modal
+    modal.style.display = 'flex';
+    
+    // Update content with current profile
+    updateEditProfileContent(userProfile);
+}
+
+// ==========================================
+// CREATE EDIT PROFILE MODAL
+// ==========================================
+function createEditProfileModal() {
+    const modal = document.createElement('div');
+    modal.id = 'edit-profile-modal';
+    modal.className = 'profile-modal-overlay';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        backdrop-filter: blur(5px);
+    `;
+    
+    modal.innerHTML = `
+        <div class="profile-modal-content" style="
+            background: #0a0a0a;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        ">
+            <button id="edit-profile-close" style="
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                background: rgba(255, 255, 255, 0.1);
+                border: none;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                color: white;
+                font-size: 20px;
+                cursor: pointer;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            ">×</button>
+            
+            <div id="edit-profile-header" style="
+                height: 200px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                position: relative;
+                cursor: pointer;
+            ">
+                <div id="edit-banner-image" style="
+                    width: 100%;
+                    height: 100%;
+                    background-size: cover;
+                    background-position: center;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                ">
+                    <div style="
+                        background: rgba(0,0,0,0.5);
+                        padding: 8px 16px;
+                        border-radius: 8px;
+                        color: white;
+                        font-size: 14px;
+                    ">Click to change banner</div>
+                </div>
+            </div>
+            
+            <div style="padding: 20px; position: relative;">
+                <div id="edit-profile-avatar-container" style="
+                    position: absolute;
+                    top: -60px;
+                    left: 20px;
+                    cursor: pointer;
+                ">
+                    <div id="edit-profile-avatar" style="
+                        width: 120px;
+                        height: 120px;
+                        border-radius: 50%;
+                        border: 6px solid #0a0a0a;
+                        background: #2a2a2a;
+                        background-size: cover;
+                        background-position: center;
+                        position: relative;
+                    ">
+                        <div style="
+                            position: absolute;
+                            bottom: 0;
+                            right: 0;
+                            background: #3390ec;
+                            width: 36px;
+                            height: 36px;
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            border: 3px solid #0a0a0a;
+                        ">
+                            <span style="color: white;">✎</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 70px;">
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: #888; font-size: 12px; display: block; margin-bottom: 4px;">Display Name</label>
+                        <input id="edit-display-name" type="text" style="
+                            width: 100%;
+                            background: #1a1a1a;
+                            border: 1px solid #2a2a2a;
+                            color: white;
+                            padding: 10px;
+                            border-radius: 8px;
+                            font-size: 16px;
+                        " placeholder="Enter display name">
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: #888; font-size: 12px; display: block; margin-bottom: 4px;">Username</label>
+                        <input id="edit-username" type="text" style="
+                            width: 100%;
+                            background: #1a1a1a;
+                            border: 1px solid #2a2a2a;
+                            color: #888;
+                            padding: 10px;
+                            border-radius: 8px;
+                            font-size: 16px;
+                        " disabled>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <label style="color: #888; font-size: 12px; display: block; margin-bottom: 4px;">Bio</label>
+                        <textarea id="edit-bio" style="
+                            width: 100%;
+                            background: #1a1a1a;
+                            border: 1px solid #2a2a2a;
+                            color: white;
+                            padding: 10px;
+                            border-radius: 8px;
+                            font-size: 14px;
+                            resize: vertical;
+                            min-height: 80px;
+                        " placeholder="Tell us about yourself..."></textarea>
+                    </div>
+                    
+                    <p id="edit-joined-date" style="
+                        color: #888;
+                        font-size: 14px;
+                        margin: 16px 0;
+                    ">Joined Date</p>
+                    
+                    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                        <button id="edit-cancel-btn" style="
+                            background: transparent;
+                            border: 1px solid #3a3a3a;
+                            color: white;
+                            padding: 10px 20px;
+                            border-radius: 8px;
+                            font-weight: 500;
+                            cursor: pointer;
+                        ">Cancel</button>
+                        <button id="edit-save-btn" style="
+                            background: #3390ec;
+                            border: none;
+                            color: white;
+                            padding: 10px 20px;
+                            border-radius: 8px;
+                            font-weight: 500;
+                            cursor: pointer;
+                        ">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add event listeners
+    setTimeout(() => {
+        setupEditProfileHandlers(modal);
+    }, 0);
+    
+    return modal;
+}
+
+// ==========================================
+// UPDATE EDIT PROFILE CONTENT
+// ==========================================
+function updateEditProfileContent(profile) {
+    if (!profile) return;
+    
+    // Update banner
+    const banner = document.getElementById('edit-banner-image');
+    if (banner && profile.bannerImage && !profile.bannerImage.includes('github')) {
+        banner.style.backgroundImage = `url('${profile.bannerImage}')`;
+    }
+    
+    // Update avatar
+    const avatar = document.getElementById('edit-profile-avatar');
+    if (avatar) {
+        if (profile.profilePicture && !profile.profilePicture.includes('github')) {
+            avatar.style.backgroundImage = `url('${profile.profilePicture}')`;
+        } else {
+            const initial = profile.name ? profile.name[0].toUpperCase() : 'U';
+            avatar.style.backgroundImage = 'none';
+            avatar.style.backgroundColor = '#6B7280';
+            avatar.innerHTML = `
+                <div style="
+                    width: 100%;
+                    height: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 48px;
+                    font-weight: 600;
+                    color: white;
+                    border-radius: 50%;
+                ">${initial}</div>
+                <div style="
+                    position: absolute;
+                    bottom: 0;
+                    right: 0;
+                    background: #3390ec;
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border: 3px solid #0a0a0a;
+                ">
+                    <span style="color: white;">✎</span>
+                </div>
+            `;
+        }
+    }
+    
+    // Update form fields
+    const displayNameInput = document.getElementById('edit-display-name');
+    if (displayNameInput) {
+        displayNameInput.value = profile.displayName || profile.name || '';
+    }
+    
+    const usernameInput = document.getElementById('edit-username');
+    if (usernameInput) {
+        usernameInput.value = profile.name || '';
+    }
+    
+    const bioInput = document.getElementById('edit-bio');
+    if (bioInput) {
+        bioInput.value = profile.bio || '';
+    }
+    
+    const joinedDate = document.getElementById('edit-joined-date');
+    if (joinedDate && profile.joinDate) {
+        joinedDate.textContent = `Joined ${profile.joinDate}`;
+    }
+}
+
+// ==========================================
+// SETUP EDIT PROFILE HANDLERS
+// ==========================================
+function setupEditProfileHandlers(modal) {
+    const closeBtn = document.getElementById('edit-profile-close');
+    const cancelBtn = document.getElementById('edit-cancel-btn');
+    const saveBtn = document.getElementById('edit-save-btn');
+    const avatarContainer = document.getElementById('edit-profile-avatar-container');
+    const bannerContainer = document.getElementById('edit-profile-header');
+    
+    // Close handlers
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            modal.style.display = 'none';
+        };
+    }
+    
+    if (cancelBtn) {
+        cancelBtn.onclick = () => {
+            modal.style.display = 'none';
+        };
+    }
+    
+    // Save handler
+    if (saveBtn) {
+        saveBtn.onclick = async () => {
+            await saveProfileChanges();
+            modal.style.display = 'none';
+        };
+    }
+    
+    // Avatar upload handler
+    if (avatarContainer) {
+        avatarContainer.onclick = () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => handleAvatarUpload(e.target.files[0]);
+            input.click();
+        };
+    }
+    
+    // Banner upload handler
+    if (bannerContainer) {
+        bannerContainer.onclick = () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => handleBannerUpload(e.target.files[0]);
+            input.click();
+        };
+    }
+    
+    // Click outside to close
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            modal.style.display = 'none';
+        }
+    };
+}
+
+// ==========================================
+// HANDLE AVATAR UPLOAD
+// ==========================================
+async function handleAvatarUpload(file) {
+    if (!file || !currentUser) return;
+    
+    try {
+        // Upload to Supabase Storage
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${currentUser.id}_avatar_${Date.now()}.${fileExt}`;
+
+        const { data, error } = await supabase.storage
+            .from('avatars')
+            .upload(fileName, file, {
+                cacheControl: '3600',
+                upsert: true
+            });
+
+        if (error) throw error;
+
+        // Get public URL
+        const { data: { publicUrl } } = supabase.storage
+            .from('avatars')
+            .getPublicUrl(fileName);
+
+        // Update profile
+        const { error: updateError } = await supabase
+            .from('profiles')
+            .update({ profile_picture: publicUrl })
+            .eq('id', currentUser.id);
+
+
+
+        if (updateError) throw updateError;
+        
+        // Update local profile
+        userProfile.profilePicture = publicUrl;
+        
+        // Update UI
+        const avatar = document.getElementById('edit-profile-avatar');
+        if (avatar) {
+            avatar.style.backgroundImage = `url('${publicUrl}')`;
+        }
+        
+                
+    } catch (error) {
+            }
+}
+
+// ==========================================
+// HANDLE BANNER UPLOAD
+// ==========================================
+async function handleBannerUpload(file) {
+    if (!file || !currentUser) return;
+    
+    try {
+        // Upload to Supabase Storage
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${currentUser.id}_banner_${Date.now()}.${fileExt}`;
+
+        const { data, error } = await supabase.storage
+            .from('banners')
+            .upload(fileName, file, {
+                cacheControl: '3600',
+                upsert: true
+            });
+
+        if (error) throw error;
+
+        // Get public URL
+        const { data: { publicUrl } } = supabase.storage
+            .from('banners')
+            .getPublicUrl(fileName);
+
+        // Update profile
+        const { error: updateError } = await supabase
+            .from('profiles')
+            .update({ banner_image: publicUrl })
+            .eq('id', currentUser.id);
+
+
+
+        if (updateError) throw updateError;
+        
+        // Update local profile
+        userProfile.bannerImage = publicUrl;
+        
+        // Update UI
+        const banner = document.getElementById('edit-banner-image');
+        if (banner) {
+            banner.style.backgroundImage = `url('${publicUrl}')`;
+        }
+        
+                
+    } catch (error) {
+            }
+}
+
+// ==========================================
+// SAVE PROFILE CHANGES
+// ==========================================
+async function saveProfileChanges() {
+    if (!currentUser) return;
+    
+    const displayName = document.getElementById('edit-display-name')?.value;
+    const bio = document.getElementById('edit-bio')?.value;
+    
+    try {
+        const updates = {
+            display_name: displayName || userProfile.name,
+            bio: bio || ''
+        };
+        
+        const { error } = await supabase
+
+
+
+        if (error) throw error;
+        
+        // Update local profile
+        userProfile.displayName = updates.display_name;
+        userProfile.bio = updates.bio;
+        
+        // Update menu if needed
+        const menuName = document.getElementById('menu-name');
+        if (menuName) {
+            menuName.textContent = userProfile.name;
+        }
+        
+                
+    } catch (error) {
+            }
+}
+
+// ==========================================
+// MAKE FUNCTIONS GLOBALLY AVAILABLE
+// ==========================================
+window.showContactProfile = showContactProfile;
+window.showOwnProfileForEditing = showOwnProfileForEditing;
+window.loadContactProfileData = loadContactProfileData;
+

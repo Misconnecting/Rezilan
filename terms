@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Use - Rezilan</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #0A0A0A;
+            color: #ffffff;
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3A76F0;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .last-updated {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.875rem;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        p {
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+
+        ul, ol {
+            margin-bottom: 20px;
+            margin-left: 30px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        a {
+            color: #3A76F0;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 30px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index" class="back-link">← Back to Rezilan</a>
+
+        <div class="header">
+            <div class="logo">Rezilan</div>
+            <h1>Terms of Use</h1>
+            <p class="last-updated">Last Updated: January 2025</p>
+        </div>
+
+        <h2>1. Acceptance of Terms</h2>
+        <p>By accessing and using Rezilan ("Service"), you accept and agree to be bound by these Terms of Use. If you do not agree to these terms, please do not use our Service.</p>
+
+        <h2>2. Description of Service</h2>
+        <p>Rezilan is a messaging platform designed specifically for cryptocurrency communities, meme coin traders, and blockchain enthusiasts. We provide real-time communication tools, server organization, and community features tailored for the crypto ecosystem.</p>
+
+        <h2>3. User Accounts</h2>
+        <h3>3.1 Registration</h3>
+        <p>To use Rezilan, you must create an account by providing accurate and complete information. You are responsible for maintaining the confidentiality of your account credentials.</p>
+
+        <h3>3.2 Account Responsibilities</h3>
+        <ul>
+            <li>You must be at least 13 years old to use Rezilan</li>
+            <li>You are responsible for all activity under your account</li>
+            <li>You must notify us immediately of any unauthorized access</li>
+            <li>One person or legal entity may not maintain more than one account</li>
+        </ul>
+
+        <h2>4. Acceptable Use Policy</h2>
+        <p>You agree NOT to use Rezilan to:</p>
+        <ul>
+            <li>Violate any laws or regulations</li>
+            <li>Promote scams, rug pulls, or fraudulent crypto projects</li>
+            <li>Harass, threaten, or abuse other users</li>
+            <li>Spam or distribute malware</li>
+            <li>Impersonate others or provide false information</li>
+            <li>Manipulate markets or engage in pump-and-dump schemes</li>
+            <li>Share confidential or proprietary information without authorization</li>
+        </ul>
+
+        <h2>5. Content and Intellectual Property</h2>
+        <h3>5.1 Your Content</h3>
+        <p>You retain ownership of content you post on Rezilan. By posting content, you grant Rezilan a worldwide, non-exclusive license to use, display, and distribute your content within the Service.</p>
+
+        <h3>5.2 Rezilan's Intellectual Property</h3>
+        <p>All Rezilan branding, logos, features, and functionality are owned by Rezilan Inc. and protected by intellectual property laws.</p>
+
+        <h2>6. Cryptocurrency Disclaimer</h2>
+        <p><strong>IMPORTANT:</strong> Rezilan is a communication platform only. We do NOT:</p>
+        <ul>
+            <li>Provide financial, investment, or trading advice</li>
+            <li>Endorse any specific cryptocurrency, token, or project</li>
+            <li>Guarantee the accuracy of user-generated content about crypto projects</li>
+            <li>Hold custody of any cryptocurrency or digital assets</li>
+        </ul>
+        <p>All cryptocurrency investments carry risk. Always do your own research (DYOR) before investing.</p>
+
+        <h2>7. Privacy and Data</h2>
+        <p>Your privacy is important to us. Our <a href="privacy">Privacy Policy</a> explains how we collect, use, and protect your data.</p>
+
+        <h2>8. Termination</h2>
+        <p>We reserve the right to suspend or terminate your account at any time for violations of these Terms, including but not limited to:</p>
+        <ul>
+            <li>Promoting scams or fraudulent schemes</li>
+            <li>Repeated violations of community guidelines</li>
+            <li>Engaging in illegal activities</li>
+            <li>Abusing or harassing other users</li>
+        </ul>
+
+        <h2>9. Disclaimers and Limitation of Liability</h2>
+        <h3>9.1 Service "As Is"</h3>
+        <p>Rezilan is provided "as is" without warranties of any kind, either express or implied. We do not guarantee uninterrupted or error-free service.</p>
+
+        <h3>9.2 No Liability for User Content</h3>
+        <p>Rezilan is not responsible for user-generated content, including but not limited to crypto project discussions, trading calls, or investment advice shared by users.</p>
+
+        <h3>9.3 Limitation of Liability</h3>
+        <p>To the maximum extent permitted by law, Rezilan Inc. shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the Service.</p>
+
+        <h2>10. Dispute Resolution</h2>
+        <p>Any disputes arising from these Terms shall be resolved through binding arbitration in accordance with the rules of the American Arbitration Association. You waive your right to participate in class action lawsuits.</p>
+
+        <h2>11. Changes to Terms</h2>
+        <p>We may update these Terms of Use at any time. Continued use of Rezilan after changes constitutes acceptance of the updated terms. We will notify users of material changes via email or in-app notification.</p>
+
+        <h2>12. Contact Information</h2>
+        <p>For questions about these Terms, contact us at:</p>
+        <p>
+            <strong>Email:</strong> <a href="mailto:support@rezilan.com">support@rezilan.com</a>
+        </p>
+
+        <h2>13. Governing Law</h2>
+        <p>These Terms shall be governed by and construed in accordance with the laws of the State of Delaware, United States, without regard to its conflict of law provisions.</p>
+
+        <hr style="margin: 60px 0; border: none; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+
+        <p style="text-align: center; color: rgba(255, 255, 255, 0.5);">
+            © 2025 Rezilan Inc. All rights reserved.
+        </p>
+    </div>
+</body>
+</html>

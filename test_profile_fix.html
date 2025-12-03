@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Picture Fix Test</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #1a4d1a;
+            color: #4caf50;
+        }
+
+        .info {
+            background: #1a3d4d;
+            color: #03a9f4;
+        }
+
+        h2 {
+            color: #03a9f4;
+            margin-bottom: 10px;
+        }
+
+        .test-button {
+            background: #03a9f4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .test-button:hover {
+            background: #0288d1;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Profile Picture Fix Validation</h1>
+
+        <div class="test-section">
+            <h2>Fix Summary</h2>
+            <div class="test-result info">
+                <strong>Issue:</strong> When clicking on your own profile and then clicking on another user's profile, the other user's profile picture was being affected or showing your profile picture.
+            </div>
+            <div class="test-result success">
+                <strong>Solution Applied:</strong> Complete style reset and isolation of profile picture elements when switching between profiles.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Key Changes Made</h2>
+            <div class="test-result success">
+                ✅ <strong>showOtherUserProfile function:</strong> Added complete style reset before applying contact's profile picture
+            </div>
+            <div class="test-result success">
+                ✅ <strong>showProfileModal function:</strong> Added complete style reset before applying own profile picture
+            </div>
+            <div class="test-result success">
+                ✅ <strong>setProfilePicture function:</strong> Improved to properly manage state and preserve positioning
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Technical Details</h2>
+            <div class="test-result info">
+                <strong>Root Cause:</strong> Both profile modals were using the same #profilePic element without proper cleanup, causing state interference.
+            </div>
+            <div class="test-result info">
+                <strong>Fix Approach:</strong> Complete CSS reset with cssText property, removing all attributes and styles before applying new ones.
+            </div>
+            <div class="test-result info">
+                <strong>Key CSS Properties Reset:</strong> background-image, background-color, innerHTML, textContent, data-has-image attribute
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Testing Instructions</h2>
+            <div class="test-result info">
+                <strong>1.</strong> Open the main app (app.html)
+            </div>
+            <div class="test-result info">
+                <strong>2.</strong> Click on your profile picture (left sidebar circular avatar)
+            </div>
+            <div class="test-result info">
+                <strong>3.</strong> View your profile and note your profile picture
+            </div>
+            <div class="test-result info">
+                <strong>4.</strong> Close your profile and click on another user's profile picture
+            </div>
+            <div class="test-result info">
+                <strong>5.</strong> Verify that the other user's profile picture displays correctly (either their actual picture or their initials)
+            </div>
+            <div class="test-result info">
+                <strong>6.</strong> Switch between multiple profiles to ensure no interference
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Expected Behavior After Fix</h2>
+            <div class="test-result success">
+                ✅ Each user's profile picture displays independently
+            </div>
+            <div class="test-result success">
+                ✅ No profile picture "bleed" between different profiles
+            </div>
+            <div class="test-result success">
+                ✅ Proper initials shown when user has no profile picture
+            </div>
+            <div class="test-result success">
+                ✅ Smooth transitions when switching between profiles
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Files Modified</h2>
+            <div class="test-result info">
+                <strong>app.html:</strong> Lines 9510-9557 (showOtherUserProfile function)
+            </div>
+            <div class="test-result info">
+                <strong>app.html:</strong> Lines 10118-10183 (showProfileModal function)
+            </div>
+            <div class="test-result info">
+                <strong>app.html:</strong> Lines 10590-10630 (setProfilePicture function)
+            </div>
+        </div>
+    </div>
+</body>
+</html>

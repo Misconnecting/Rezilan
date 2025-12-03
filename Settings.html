@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=380, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Settings</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #0f0f0f;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --text-muted: #666666;
+            --accent: #2563eb;
+            --success: #00c851;
+            --danger: #ff3547;
+            --border: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        input {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        body {
+            width: 380px;
+            height: 650px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-secondary);
+        }
+
+        /* Header */
+        .header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .demo-text {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Main Menu */
+        .main-menu {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-item {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .menu-icon {
+            width: 32px;
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .menu-text {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .menu-item.danger .menu-icon {
+            color: var(--danger);
+        }
+
+        .menu-item.danger .menu-text {
+            color: var(--danger);
+        }
+
+        /* Account View */
+        .account-view {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .account-view.active {
+            display: flex;
+        }
+
+        .view-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .back-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .view-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Form */
+        .form-content {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-field:focus {
+            border-color: var(--border);
+            background: var(--input-bg);
+        }
+
+        .input-field[readonly] {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Button */
+        .save-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        .save-btn:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Messages */
+        .status-message {
+            padding: 10px 12px;
+            font-size: 12px;
+            margin-top: 12px;
+            display: none;
+            border-radius: 6px;
+        }
+
+        .error-message {
+            background: rgba(255, 53, 71, 0.1);
+            color: var(--danger);
+        }
+
+        .success-message {
+            background: rgba(0, 200, 81, 0.1);
+            color: var(--success);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            width: 300px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .modal-message {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+        }
+
+        .modal-btn-cancel {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .modal-btn-cancel:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-btn-confirm {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-btn-confirm:hover {
+            background: #e63946;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1 class="header-title">Settings</h1>
+                <div class="demo-text">Demo Mode</div>
+            </div>
+            <button class="close-btn" onclick="window.parent.postMessage('closeSettings', '*')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- Main Menu -->
+            <div class="main-menu" id="mainMenu">
+                <button class="menu-item" onclick="showAccountView()">
+                    <div class="menu-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="menu-text">My Account</span>
+                </button>
+
+                <button class="menu-item danger" onclick="showLogoutConfirmation()">
+                    <div class="menu-icon">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                    <span class="menu-text">Log Out</span>
+                </button>
+            </div>
+
+            <!-- Account View -->
+            <div class="account-view" id="accountView">
+                <div class="view-header">
+                    <button class="back-btn" onclick="showMainMenu()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="view-title">My Account</h2>
+                </div>
+
+                <div class="form-content">
+                    <form id="accountForm" onsubmit="handleSaveAccount(event)">
+                        <div class="form-section">
+                            <h3 class="section-title">Profile Information</h3>
+                            <div class="input-group">
+                                <label class="input-label">Username</label>
+                                <input type="text" class="input-field" id="username" placeholder="Enter username">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">Email</label>
+                                <input type="email" class="input-field" id="email" placeholder="Your email" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3 class="section-title">Change Password</h3>
+                            <div class="input-group">
+                                <label class="input-label">New Password</label>
+                                <input type="password" class="input-field" id="newPassword" placeholder="Enter new password">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">Confirm Password</label>
+                                <input type="password" class="input-field" id="confirmPassword" placeholder="Confirm new password">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="save-btn" id="saveBtn">Save Changes</button>
+                        <div class="status-message error-message" id="errorMessage"></div>
+                        <div class="status-message success-message" id="successMessage"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Modal -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal">
+            <h3 class="modal-title">Log Out?</h3>
+            <p class="modal-message">Are you sure you want to log out?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="hideLogoutConfirmation()">Cancel</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmLogout()">Log Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const supabaseUrl = 'https://jxxgouhsjbvctdhcsxvf.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4eGdvdWhzamJ2Y3RkaGNzeHZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIxOTg5MTQsImV4cCI6MjA2Nzc3NDkxNH0.rZIc8RmHFWWsS-G4QiarppE4VoUfXx9TLaZcNoCH4_8'
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+        let currentUser = null
+
+        async function loadUserData() {
+            try {
+                const { data: { user } } = await supabase.auth.getUser()
+                if (user) {
+                    currentUser = user
+                    const { data: profile } = await supabase
+                        .from('profiles')
+                        .select('username')
+                        .eq('id', user.id)
+                        .single()
+
+                    document.getElementById('email').value = user.email || ''
+                    if (profile) {
+                        document.getElementById('username').value = profile.username || ''
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error)
+            }
+        }
+
+        function showMainMenu() {
+            document.getElementById('mainMenu').style.display = 'flex'
+            document.getElementById('accountView').classList.remove('active')
+        }
+
+        function showAccountView() {
+            document.getElementById('mainMenu').style.display = 'none'
+            document.getElementById('accountView').classList.add('active')
+            loadUserData()
+        }
+
+        function showLogoutConfirmation() {
+            document.getElementById('logoutModal').classList.add('active')
+        }
+
+        function hideLogoutConfirmation() {
+            document.getElementById('logoutModal').classList.remove('active')
+        }
+
+        async function confirmLogout() {
+            try {
+                await supabase.auth.signOut()
+                window.parent.location.href = 'index.html'
+            } catch (error) {
+                console.error('Error logging out:', error)
+            }
+        }
+
+        async function handleSaveAccount(event) {
+            event.preventDefault()
+
+            const errorMsg = document.getElementById('errorMessage')
+            const successMsg = document.getElementById('successMessage')
+            const saveBtn = document.getElementById('saveBtn')
+
+            errorMsg.style.display = 'none'
+            successMsg.style.display = 'none'
+
+            const username = document.getElementById('username').value.trim()
+            const newPassword = document.getElementById('newPassword').value
+            const confirmPassword = document.getElementById('confirmPassword').value
+
+            if (!username) {
+                errorMsg.textContent = 'Username is required'
+                errorMsg.style.display = 'block'
+                return
+            }
+
+            if (newPassword && newPassword !== confirmPassword) {
+                errorMsg.textContent = 'Passwords do not match'
+                errorMsg.style.display = 'block'
+                return
+            }
+
+            if (newPassword && newPassword.length < 6) {
+                errorMsg.textContent = 'Password must be at least 6 characters'
+                errorMsg.style.display = 'block'
+                return
+            }
+
+            saveBtn.disabled = true
+            saveBtn.textContent = 'Saving...'
+
+            try {
+                const { error: profileError } = await supabase
+                    .from('profiles')
+                    .update({ username: username })
+                    .eq('id', currentUser.id)
+
+                if (profileError) throw profileError
+
+                if (newPassword) {
+                    const { error: passwordError } = await supabase.auth.updateUser({
+                        password: newPassword
+                    })
+                    if (passwordError) throw passwordError
+                }
+
+                successMsg.textContent = 'Settings saved successfully'
+                successMsg.style.display = 'block'
+
+                document.getElementById('newPassword').value = ''
+                document.getElementById('confirmPassword').value = ''
+
+                setTimeout(() => {
+                    successMsg.style.display = 'none'
+                }, 3000)
+
+            } catch (error) {
+                errorMsg.textContent = error.message || 'Error saving settings'
+                errorMsg.style.display = 'block'
+            } finally {
+                saveBtn.disabled = false
+                saveBtn.textContent = 'Save Changes'
+            }
+        }
+
+        loadUserData()
+    </script>
+</body>
+</html>

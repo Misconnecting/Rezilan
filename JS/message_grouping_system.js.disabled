@@ -1,0 +1,193 @@
+// ==========================================
+// MESSAGE GROUPING SYSTEM - Discord Style
+// ==========================================
+
+/**
+ * Check if a message should be grouped with the previous one
+ * @param {Object} currentMsg - Current message data
+ * @param {Object} previousMsg - Previous message data
+ * @returns {boolean} - True if messages should be grouped
+ */
+function shouldGroupMessages(currentMsg, previousMsg) {
+    if (!currentMsg || !previousMsg) return false;
+
+    // Check if same sender
+    const currentSender = currentMsg.sender_id || currentMsg.senderId;
+    const previousSender = previousMsg.sender_id || previousMsg.senderId;
+
+    if (currentSender !== previousSender) return false;
+
+    // Check time difference (5 minutes = 300000ms)
+    const currentTime = new Date(currentMsg.created_at || currentMsg.createdAt);
+    const previousTime = new Date(previousMsg.created_at || previousMsg.createdAt);
+
+    const timeDiff = Math.abs(currentTime - previousTime);
+    const FIVE_MINUTES = 5 * 60 * 1000;
+
+    return timeDiff <= FIVE_MINUTES;
+}
+
+/**
+ * Get the last message element from the messages area
+ * @param {HTMLElement} messagesArea - The messages container
+ * @returns {Object|null} - Message data from the last message element
+ */
+function getLastMessageData(messagesArea) {
+    if (!messagesArea) return null;
+
+    const messages = messagesArea.querySelectorAll('.message:not(.date-separator):not(.system-message)');
+    if (messages.length === 0) return null;
+
+    const lastMessage = messages[messages.length - 1];
+
+    return {
+        sender_id: lastMessage.dataset.senderId,
+        created_at: lastMessage.dataset.createdAt,
+        username: lastMessage.dataset.username
+    };
+}
+
+/**
+ * Apply grouping to a message element
+ * @param {HTMLElement} messageElement - The message DOM element
+ * @param {boolean} grouped - Whether to group this message
+ */
+function applyMessageGrouping(messageElement, grouped) {
+    if (!messageElement) return;
+
+    if (grouped) {
+        messageElement.classList.add('grouped-message');
+
+        // Hide avatar
+        const avatar = messageElement.querySelector('.message-avatar');
+        if (avatar) {
+            avatar.style.display = 'none';
+            avatar.style.visibility = 'hidden';
+        }
+
+        // Hide username if it exists
+        const username = messageElement.querySelector('.message-username');
+        if (username) {
+            username.style.display = 'none';
+        }
+
+        // Reduce top margin
+        messageElement.style.marginTop = '2px';
+    } else {
+        messageElement.classList.remove('grouped-message');
+
+        // Show avatar
+        const avatar = messageElement.querySelector('.message-avatar');
+        if (avatar) {
+            avatar.style.display = '';
+            avatar.style.visibility = '';
+        }
+
+        // Show username if it exists
+        const username = messageElement.querySelector('.message-username');
+        if (username) {
+            username.style.display = '';
+        }
+
+        // Normal top margin
+        messageElement.style.marginTop = '';
+    }
+}
+
+/**
+ * Process all messages in the container and apply grouping
+ * @param {HTMLElement} messagesArea - The messages container
+ */
+function processAllMessagesForGrouping(messagesArea) {
+    if (!messagesArea) return;
+
+    const messages = messagesArea.querySelectorAll('.message:not(.date-separator):not(.system-message)');
+    console.log(`Processing ${messages.length} messages for grouping...`);
+
+    let previousMessageData = null;
+
+    messages.forEach((messageElement, index) => {
+        const currentMessageData = {
+            sender_id: messageElement.dataset.senderId,
+            created_at: messageElement.dataset.createdAt,
+            username: messageElement.dataset.username
+        };
+
+        const shouldGroup = previousMessageData && shouldGroupMessages(currentMessageData, previousMessageData);
+
+        applyMessageGrouping(messageElement, shouldGroup);
+
+        if (shouldGroup) {
+            console.log(`Message ${index + 1} grouped with previous (same user within 5 min)`);
+        }
+
+        previousMessageData = currentMessageData;
+    });
+
+    console.log('Message grouping complete!');
+}
+
+/**
+ * Enhanced message rendering with grouping support
+ * @param {Object} messageData - Message data to render
+ * @param {HTMLElement} messagesArea - Container to add message to
+ * @returns {HTMLElement} - The created message element
+ */
+function createMessageElementWithGrouping(messageData, messagesArea) {
+    const messageElement = document.createElement('div');
+    messageElement.className = `message ${messageData.type || 'received'}`;
+    messageElement.dataset.messageId = messageData.messageId || messageData.id;
+    messageElement.dataset.username = messageData.username;
+    messageElement.dataset.createdAt = messageData.createdAt || messageData.created_at;
+    messageElement.dataset.senderId = messageData.senderId || messageData.sender_id;
+
+    // Check if should group with previous message
+    const lastMessageData = getLastMessageData(messagesArea);
+    const shouldGroup = lastMessageData && shouldGroupMessages(messageData, lastMessageData);
+
+    if (shouldGroup) {
+        messageElement.classList.add('grouped-message');
+        messageElement.style.marginTop = '2px';
+    }
+
+    // Build message HTML
+    let messageHTML = '<div class="message-avatar"';
+    if (shouldGroup) {
+        messageHTML += ' style="display: none; visibility: hidden;"';
+    }
+    messageHTML += '></div><div class="message-content">';
+
+    // Add edited label if needed
+    if (messageData.is_edited) {
+        messageHTML += '<div class="edited-label" style="font-size: 10px; color: #72767d; font-style: italic; margin-bottom: 2px;">(edited)</div>';
+    }
+
+    // Add message text
+    if (messageData.text || messageData.content) {
+        const text = messageData.text || messageData.content;
+        messageHTML += `<div class="message-text">${text}</div>`;
+    }
+
+    // Add attachments if any
+    if (messageData.attachments && messageData.attachments.length > 0) {
+        messageHTML += '<div class="message-attachments">';
+        // Handle attachments...
+        messageHTML += '</div>';
+    }
+
+    messageHTML += '</div>';
+    messageElement.innerHTML = messageHTML;
+
+    return messageElement;
+}
+
+// Export to global scope
+window.MessageGrouping = {
+    shouldGroupMessages,
+    getLastMessageData,
+    applyMessageGrouping,
+    processAllMessagesForGrouping,
+    createMessageElementWithGrouping
+};
+
+console.log('Message grouping system loaded!');

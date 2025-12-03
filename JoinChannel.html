@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Channel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Hide all scrollbars */
+        ::-webkit-scrollbar {
+            width: 0px;
+            height: 0px;
+            display: none;
+        }
+
+        body::-webkit-scrollbar,
+        html::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        html {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 300px;
+            background: #0a0a0a;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 24px;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .alert {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            background: rgba(255, 82, 82, 0.1);
+            border: 1px solid rgba(255, 82, 82, 0.2);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #ff6b6b;
+        }
+
+        .alert.visible { display: flex; }
+        .alert i { font-size: 14px; flex-shrink: 0; }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: #ff6b6b;
+            margin-left: 2px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            outline: none !important;
+            box-shadow: none !important;
+            transition: all 0.15s ease;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+            outline: none;
+        }
+
+        .form-input.invalid {
+            border-color: #ff6b6b;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+
+        .input-hint {
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-top: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .btn-primary {
+            background: #5271FF;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #5271FF;
+            opacity: 0.9;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.3);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="modal-header">
+            <h2 class="modal-title">Join Channel</h2>
+            <p class="modal-subtitle">Enter an invite code to join</p>
+        </div>
+
+        <div class="alert" id="alert">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="alert-text"></span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="invite-code">
+                Invite Code<span class="required">*</span>
+            </label>
+            <input 
+                type="text" 
+                class="form-input" 
+                id="invite-code" 
+                placeholder="ABC12345"
+                maxlength="8"
+                autocomplete="off"
+                spellcheck="false"
+            >
+            <p class="input-hint">8 character alphanumeric code</p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" id="join-btn" onclick="joinChannel()">Join</button>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('invite-code');
+        const joinBtn = document.getElementById('join-btn');
+        const alert = document.getElementById('alert');
+        const alertText = document.getElementById('alert-text');
+
+        setTimeout(() => input.focus(), 100);
+
+        function closeModal() {
+            try { window.parent.closeJoinChannelModal?.(); } catch (e) {}
+            window.parent.postMessage({ type: 'closeJoinChannel' }, '*');
+        }
+
+        function showError(msg) {
+            alertText.textContent = msg;
+            alert.classList.add('visible');
+            input.classList.add('invalid');
+            setTimeout(() => {
+                alert.classList.remove('visible');
+                input.classList.remove('invalid');
+            }, 4000);
+        }
+
+        function clearError() {
+            alert.classList.remove('visible');
+            input.classList.remove('invalid');
+        }
+
+        input.addEventListener('input', function() {
+            clearError();
+            this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                joinChannel();
+            }
+        });
+
+        function joinChannel() {
+            const code = input.value.trim().toUpperCase();
+            clearError();
+
+            if (!code) {
+                showError('Please enter an invite code');
+                input.focus();
+                return;
+            }
+
+            if (code.length !== 8) {
+                showError('Invite code must be 8 characters');
+                input.focus();
+                return;
+            }
+
+            joinBtn.disabled = true;
+            joinBtn.innerHTML = '<div class="spinner"></div>';
+
+            window.parent.postMessage({
+                type: 'joinChannel',
+                data: { code }
+            }, '*');
+
+            setTimeout(() => {
+                joinBtn.disabled = false;
+                joinBtn.textContent = 'Join';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
